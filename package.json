@@ -1,0 +1,67 @@
+{
+  "name": "wrightforce",
+  "version": "1.0.0",
+  "description": "Metadata-driven Salesforce QA automation framework built on Playwright",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ysumanth06/wrightforce.git"
+  },
+  "private": true,
+  "scripts": {
+    "start": "node --no-deprecation --import tsx cli/launcher.ts",
+    "qa:bootstrap": "node --no-deprecation --import tsx cli/bootstrap.ts",
+    "qa:doctor": "node --no-deprecation --import tsx cli/doctor.ts",
+    "qa:verify": "node --no-deprecation --import tsx cli/verify.ts",
+    "qa:users": "node --no-deprecation --import tsx cli/discover-users.ts",
+    "qa:generate": "node --no-deprecation --import tsx generators/test-generator.ts",
+    "qa:story": "node --no-deprecation --import tsx cli/generate-story.ts",
+    "qa:run": "node --no-deprecation --import tsx cli/run.ts",
+    "qa:flow": "node --no-deprecation --import tsx generators/flow-skeleton-generator.ts",
+    "qa:record": "node --no-deprecation --import tsx cli/record.ts",
+    "qa:convert": "node --no-deprecation --import tsx cli/record.ts --convert",
+    "qa:tcr": "node --no-deprecation --import tsx cli/tcr.ts",
+    "qa:merge-reports": "playwright merge-reports -c playwright.merge.config.ts ./blob-report",
+    "qa:debug": "playwright test --debug",
+    "qa:cleanup": "node --no-deprecation --import tsx cli/cleanup.ts",
+    "qa:diff": "node --no-deprecation --import tsx cli/diff.ts",
+    "qa:validate": "node --no-deprecation --import tsx cli/validate.ts",
+    "qa:validate-run": "node --no-deprecation --import tsx cli/validate-run.ts",
+    "qa:stats": "node --no-deprecation --import tsx cli/stats.ts",
+    "qa:precheck": "node --no-deprecation --import tsx cli/precheck.ts",
+    "typecheck": "tsc --noEmit",
+    "lint:specs": "node --no-deprecation --import tsx cli/validate.ts -- --offline",
+    "lint:repo": "node --no-deprecation --import tsx cli/lint-repo-hygiene.ts",
+    "test:unit": "node --no-deprecation --import tsx --test tests/unit/**/*.test.ts",
+    "test:ci": "playwright test",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:headless": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:generated": "playwright test tests/generated/",
+    "test:custom": "playwright test tests/custom/",
+    "report": "playwright show-report reports/html",
+    "explore": "node --no-deprecation --import tsx cli/explore.ts",
+    "explore:metadata": "node --no-deprecation --import tsx cli/explore-metadata.ts",
+    "explore:flow": "node --no-deprecation --import tsx cli/explore-flow.ts",
+    "explore:tabs": "node --no-deprecation --import tsx cli/explore-tabs.ts"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^7.4.0",
+    "@playwright/test": "^1.58.0",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "jsforce": "^3.6.3",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1"
+  }
+}

@@ -1,0 +1,33 @@
+name: Cloud or Installed Package Support Request
+description: Request or volunteer support for a Salesforce Cloud or managed package (CPQ, FSL, Service Cloud, OmniStudio, etc.)
+labels: ["pack-request"]
+body:
+  - type: input
+    id: cloud_or_package
+    attributes:
+      label: Salesforce Cloud or Managed Package
+      placeholder: e.g., Salesforce CPQ (SBQQ), Field Service (FSL), Service Cloud, OmniStudio, Health Cloud
+    validations:
+      required: true
+  - type: input
+    id: namespace
+    attributes:
+      label: Managed Package Namespace (if applicable)
+      placeholder: e.g., SBQQ, FSL, omnistudio (leave blank for standard clouds)
+  - type: textarea
+    id: workflows
+    attributes:
+      label: Top UI workflows & selector quirks you hit
+      description: What breaks with standard Playwright / RecordPage today? (e.g., CPQ Quote Line Editor nested shadow DOM, FSL Gantt canvas, Omni-Channel utility bar)
+    validations:
+      required: true
+  - type: dropdown
+    id: volunteer
+    attributes:
+      label: Are you willing to help test or contribute a Page Object / QUIRKS.md?
+      options:
+        - Yes, I can contribute code and/or quirks documentation
+        - Yes, I can test against a sandbox and share redacted results
+        - No, just upvoting demand
+    validations:
+      required: true

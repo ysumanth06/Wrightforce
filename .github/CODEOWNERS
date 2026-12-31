@@ -1,0 +1,10 @@
+# Security-sensitive core paths require maintainer review.
+/utils/org-guard.ts @ysumanth06
+/utils/auth.ts @ysumanth06
+/utils/login-as.ts @ysumanth06
+/utils/redact.ts @ysumanth06
+/utils/qa-config.ts @ysumanth06
+/fixtures/ @ysumanth06
+/.github/workflows/ @ysumanth06
+/cli/lint-repo-hygiene.ts @ysumanth06
+/SECURITY.md @ysumanth06

@@ -1,0 +1,152 @@
+name: SF Scratch Org Smoke
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      objects:
+        description: 'Comma-separated Salesforce object API names for smoke generation and execution'
+        required: false
+        default: 'Account'
+        type: string
+      types:
+        description: 'Comma-separated baseline suite types to generate and run'
+        required: false
+        default: 'crud'
+        type: string
+
+jobs:
+  scratch-smoke:
+    name: Ephemeral Scratch Org E2E Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      HEADED: 'false'
+      QA_PREFIX: 'SMOKECI'
+      QA_JUNIT_REPORT: 'true'
+      SF_NO_COLOR: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli
+
+      - name: Authenticate Dev Hub & Create 1-Day Scratch Org
+        env:
+          SF_DEVHUB_AUTH_URL: ${{ secrets.SF_DEVHUB_AUTH_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SF_DEVHUB_AUTH_URL:-}" ]; then
+            echo "::error::Missing secret SF_DEVHUB_AUTH_URL. Enable Dev Hub on your Developer Edition org and save its SFDX auth URL as a GitHub Actions secret."
+            exit 2
+          fi
+
+          AUTH_FILE="$(mktemp)"
+          chmod 600 "$AUTH_FILE"
+          trap 'rm -f "$AUTH_FILE"' EXIT
+          printf '%s' "$SF_DEVHUB_AUTH_URL" > "$AUTH_FILE"
+
+          sf org login sfdx-url \
+            --sfdx-url-file "$AUTH_FILE" \
+            --alias devhub \
+            --set-default-dev-hub \
+            --no-prompt >/dev/null
+
+          sf org create scratch \
+            --definition-file config/project-scratch-def.json \
+            --alias qa-smoke \
+            --target-dev-hub devhub \
+            --duration-days 1 \
+            --wait 10 \
+            --no-ancestors
+
+          # Extract only non-secret identity fields (never log accessToken or raw auth JSON)
+          sf org display --target-org qa-smoke --json | node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(0, "utf8"));
+            const r = data.result || {};
+            if (!r.id || !r.instanceUrl || !r.username) {
+              console.error("Scratch org metadata missing id, instanceUrl, or username.");
+              process.exit(1);
+            }
+            const host = new URL(r.instanceUrl).hostname;
+            const allowlist = {
+              approvedOrgIds: [String(r.id).slice(0, 15)],
+              approvedInstanceHosts: [host],
+              allowSharedSandbox: false,
+            };
+            const personas = {
+              personas: [
+                {
+                  name: "Admin",
+                  username: r.username,
+                  alias: "qa-smoke",
+                  expected: {
+                    profile: "System Administrator",
+                    role: "",
+                    permissionSets: [],
+                  },
+                },
+              ],
+            };
+            fs.writeFileSync("personas.json", JSON.stringify(personas, null, 2));
+            fs.writeFileSync(".env", "E2E_ADMIN_ALIAS=qa-smoke\nQA_PREFIX=SMOKECI\n");
+            fs.appendFileSync(process.env.GITHUB_ENV, `SF_QA_ALLOWLIST_JSON=${JSON.stringify(allowlist)}\n`);
+            fs.appendFileSync(process.env.GITHUB_ENV, "E2E_ADMIN_ALIAS=qa-smoke\n");
+            console.log(`Configured ephemeral scratch org (${host})`);
+          '
+
+      - name: Verify Chrome, Allowlist & Environment
+        run: |
+          google-chrome --version || true
+          npm run qa:verify -- --json
+          npm run qa:doctor
+
+      - name: Run API Preflight (qa:precheck)
+        env:
+          TARGET_OBJECTS: ${{ inputs.objects || 'Account' }}
+        run: npm run qa:precheck -- --objects "$TARGET_OBJECTS"
+
+      - name: Auto-Generate Smoke Baseline Specs (qa:generate)
+        env:
+          TARGET_OBJECTS: ${{ inputs.objects || 'Account' }}
+          TARGET_TYPES: ${{ inputs.types || 'crud' }}
+        run: npm run qa:generate -- --objects "$TARGET_OBJECTS" --types "$TARGET_TYPES"
+
+      - name: Run Headless Smoke Suite + TCR + Hygiene Gate (qa:run)
+        env:
+          TARGET_OBJECTS: ${{ inputs.objects || 'Account' }}
+        run: npm run qa:run -- --headless --no-precheck --objects "$TARGET_OBJECTS" --tests tests/generated/ --report-all --tcr --junit --jira SMOKE-CI
+
+      - name: Clean Up Seeded Records
+        if: always()
+        run: npm run qa:cleanup -- --all || true
+
+      - name: Delete Ephemeral Scratch Org & Logout
+        if: always()
+        run: |
+          sf org delete scratch --target-org qa-smoke --no-prompt || true
+          sf org logout --all --no-prompt || true
+
+      - name: Upload Smoke Reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qa-scratch-smoke-reports
+          retention-days: 7
+          path: |
+            reports/
+            test-results/playwright-results.json
+            test-results/junit-results.xml
+            test-results/retry-log.json

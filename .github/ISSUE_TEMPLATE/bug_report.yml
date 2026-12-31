@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report a bug in CLI tools, generators, fixtures, or reporters
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Reminder:** Never paste real Salesforce Org IDs (`00D...`), My Domain hosts, tokens, `frontdoor.jsp` URLs, or customer data in public issues.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Exact command(s) run (with org hosts/IDs redacted).
+      placeholder: |
+        1. npm run qa:generate -- --objects Account --dry-run
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, OS, Chrome/Edge version, and auth mode (sf CLI / JWT / login-as).
+      placeholder: Node v22.x, macOS/Linux/Windows, Chrome 13x, sf CLI
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted error output
+      render: shell

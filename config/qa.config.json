@@ -1,0 +1,16 @@
+{
+  "defaultMode": "headed",
+  "runPrecheck": true,
+  "defaultEvidence": "normal",
+  "defaultWorkers": 1,
+  "persistTestData": true,
+  "autoCleanupDays": 7,
+  "generateExcelOnFailureOnly": true,
+  "useMcpForAuthoringOnly": true,
+  "defaultObjects": ["Account", "Contact"],
+  "maxFields": 40,
+  "customTabs": [],
+  "dynamicFormsObjects": [],
+  "invalidEmailErrorPattern": "invalid email",
+  "seedOverrides": {}
+}

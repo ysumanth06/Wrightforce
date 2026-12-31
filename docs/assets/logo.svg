@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Wrightforce Logo">
+  <defs>
+    <linearGradient id="sf-cloud-grad" x1="16" y1="16" x2="112" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00A1E0" />
+      <stop offset="100%" stop-color="#0176D3" />
+    </linearGradient>
+    <linearGradient id="sf-shield-grad" x1="64" y1="44" x2="64" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B3B8C" />
+      <stop offset="100%" stop-color="#032D60" />
+    </linearGradient>
+    <linearGradient id="pw-check-grad" x1="48" y1="84" x2="82" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2EAD33" />
+      <stop offset="100%" stop-color="#45BA4B" />
+    </linearGradient>
+    <mask id="shield-cutout">
+      <rect width="128" height="128" fill="#FFFFFF" />
+      <path
+        d="M64 46 L91 55.5 V75 C91 92.5 79.4 106.4 64 113.5 C48.6 106.4 37 92.5 37 75 V55.5 Z"
+        fill="#000000"
+        stroke="#000000"
+        stroke-width="10"
+        stroke-linejoin="round"
+      />
+    </mask>
+  </defs>
+
+  <!-- Salesforce Cloud silhouette with true transparent cutout for shield -->
+  <path
+    mask="url(#shield-cutout)"
+    fill="url(#sf-cloud-grad)"
+    d="M38 87 H94 C106.7 87 117 76.7 117 64 C117 52.2 108.1 42.4 96.7 41.2 C94.8 26.8 82.6 16 68 16 C55.9 16 45.4 23.5 41.2 34 C39.9 33.4 38.9 33 38 33 C23.1 33 11 45.1 11 60 C11 74.9 23.1 87 38 87 Z"
+  />
+
+  <!-- Protective fail-closed org-guard shield -->
+  <path
+    d="M64 46 L91 55.5 V75 C91 92.5 79.4 106.4 64 113.5 C48.6 106.4 37 92.5 37 75 V55.5 Z"
+    fill="url(#sf-shield-grad)"
+  />
+  <path
+    d="M64 49.5 L87.5 57.8 V74.8 C87.5 90.2 77.4 102.5 64 109.2 C50.6 102.5 40.5 90.2 40.5 74.8 V57.8 Z"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-opacity="0.16"
+    stroke-width="1.5"
+  />
+
+  <!-- Playwright-emerald QA verification checkmark -->
+  <path
+    d="M50.5 78.5 L59.8 87.8 L78.5 67.5"
+    fill="none"
+    stroke="url(#pw-check-grad)"
+    stroke-width="8.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

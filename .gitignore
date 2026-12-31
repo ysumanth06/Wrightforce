@@ -1,0 +1,14 @@
+node_modules/
+.env
+dist/
+reports/
+blob-report/
+screenshots/
+test-results/
+metadata-cache/
+flow-registry.json
+certs/server.key
+personas.json
+*.tmp
+tests/generated/*
+!tests/generated/.gitkeep

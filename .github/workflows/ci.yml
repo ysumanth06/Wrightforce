@@ -1,0 +1,166 @@
+name: SF QA Automation CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Run live sandbox E2E suite (requires configured CI secrets & allowlist)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      test_path:
+        description: 'Optional Playwright test path for manual E2E run'
+        required: false
+        default: 'tests/generated/'
+        type: string
+      shards:
+        description: 'Number of parallel CI shards (1 = single runner, 2 or 4 = sharded blob merge)'
+        required: false
+        default: '1'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+
+jobs:
+  ci-checks:
+    name: Typecheck, Unit Tests & Static Spec Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Unit & PNB tests (zero org/browser)
+        run: npm run test:unit
+
+      - name: Static spec hygiene lint (offline)
+        run: npm run lint:specs
+
+      - name: Repository org-data & secret hygiene lint
+        run: npm run lint:repo
+
+  e2e-sandbox:
+    name: Sandbox E2E Suite (Shard ${{ matrix.shardIndex }}/${{ inputs.shards }})
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e == 'true'
+    needs: ci-checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: ${{ fromJson(inputs.shards == '4' && '[1,2,3,4]' || (inputs.shards == '2' && '[1,2]' || '[1]')) }}
+    env:
+      CI: 'true'
+      HEADED: 'false'
+      QA_BLOB_REPORT: 'true'
+      QA_JUNIT_REPORT: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Chrome available
+        run: google-chrome --version || true
+
+      - name: Fail-closed Org Allowlist Verification
+        env:
+          SF_QA_ALLOWLIST_JSON: ${{ secrets.SF_QA_ALLOWLIST_JSON }}
+          E2E_JWT_CLIENT_ID: ${{ secrets.E2E_JWT_CLIENT_ID }}
+          E2E_JWT_INSTANCE_URL: ${{ secrets.E2E_JWT_INSTANCE_URL }}
+          E2E_JWT_KEY_STRING: ${{ secrets.E2E_JWT_KEY_STRING }}
+          E2E_JWT_USERS: ${{ secrets.E2E_JWT_USERS }}
+          QA_PREFIX: ${{ secrets.QA_PREFIX || 'CIQA' }}
+        run: npm run qa:verify -- --json
+
+      - name: Run headless E2E shard
+        env:
+          SF_QA_ALLOWLIST_JSON: ${{ secrets.SF_QA_ALLOWLIST_JSON }}
+          E2E_JWT_CLIENT_ID: ${{ secrets.E2E_JWT_CLIENT_ID }}
+          E2E_JWT_INSTANCE_URL: ${{ secrets.E2E_JWT_INSTANCE_URL }}
+          E2E_JWT_KEY_STRING: ${{ secrets.E2E_JWT_KEY_STRING }}
+          E2E_JWT_USERS: ${{ secrets.E2E_JWT_USERS }}
+          QA_PREFIX: ${{ secrets.QA_PREFIX || 'CIQA' }}
+          SHARD_SPEC: ${{ matrix.shardIndex }}/${{ inputs.shards }}
+          TEST_PATH: ${{ inputs.test_path }}
+        run: npm run qa:run -- --headless --blob --junit --shard "$SHARD_SPEC" --tests "$TEST_PATH"
+
+      - name: Upload shard blob & reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blob-report-${{ matrix.shardIndex }}
+          retention-days: 7
+          path: |
+            blob-report/
+            reports/
+            test-results/playwright-results.json
+            test-results/junit-results.xml
+            test-results/retry-log.json
+
+  merge-e2e-reports:
+    name: Merge Sharded Playwright Reports
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.run_e2e == 'true'
+    needs: e2e-sandbox
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download all shard blob reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: Merge Playwright blob reports into unified HTML + JSON
+        if: always()
+        run: |
+          mkdir -p blob-report
+          find all-blob-reports -name '*.zip' -exec cp {} blob-report/ \;
+          if [ -n "$(ls -A blob-report 2>/dev/null)" ]; then
+            npm run qa:merge-reports
+          fi
+
+      - name: Upload unified merged Playwright report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qa-e2e-merged-report
+          retention-days: 7
+          path: |
+            reports/
+            test-results/merged-results.json

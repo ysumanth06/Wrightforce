@@ -1,0 +1,48 @@
+name: Salesforce Selector Breakage
+description: Report a broken Lightning UI selector after a Salesforce release or org UI change
+labels: ["selector-breakage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Reminder:** Redact all org hosts, Org IDs, and customer record names before submitting.
+  - type: input
+    id: sf_release
+    attributes:
+      label: Salesforce Release
+      description: Release where the selector broke (e.g., Spring '26, Summer '26, Preview Sandbox).
+      placeholder: Summer '26 (Preview Sandbox)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area / Page Object
+      options:
+        - RecordPage (Details / Edit / Dynamic Forms)
+        - ListViewPage
+        - AppNavigation / Tabs
+        - ConsoleLayout (Service / Sales Console)
+        - ScreenFlow
+        - ReportPage
+        - VisualforcePage / IframeEngine
+        - CommunityPage (Experience Cloud)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Broken selector & observed DOM structure
+      description: Which method/locator failed, and what redacted DOM/ARIA attributes Salesforce renders now.
+    validations:
+      required: true
+  - type: checkbox
+    id: locale_check
+    attributes:
+      label: Pre-checks
+      options:
+        - label: Confirmed test user LanguageLocaleKey is English (en_*)
+          required: true
+        - label: Confirmed no org IDs, hosts, or PII appear in this report
+          required: true

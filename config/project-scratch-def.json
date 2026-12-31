@@ -1,0 +1,17 @@
+{
+  "orgName": "SF QA Automation Smoke",
+  "edition": "Developer",
+  "country": "US",
+  "language": "en_US",
+  "features": ["EnableSetPasswordInApi"],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "securitySettings": {
+      "passwordPolicies": {
+        "enableSetPasswordInApi": true
+      }
+    }
+  }
+}
