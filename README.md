@@ -8,8 +8,13 @@
 *Fail-closed against Production • Zero cookies written to disk • Auto-generates 14 test suites • Audit-ready Excel & Word TCR reporting*
 
 <p>
-  <a href="https://github.com/ysumanth06/wrightforce/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ysumanth06/wrightforce/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/ysumanth06/Wrightforce/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ysumanth06/Wrightforce/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/ysumanth06/Wrightforce/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/version-v1.0.0-0B3B8C?style=flat-square" alt="Version v1.0.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0176D3?style=flat-square" alt="Apache-2.0 License" /></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2EAD33?style=flat-square" alt="PRs Welcome" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/org--guard-fail--closed-032D60?style=flat-square" alt="Fail-Closed Org Guard" /></a>
+  <br />
+  <a href="https://www.salesforce.com/"><img src="https://img.shields.io/badge/Salesforce-Lightning%20%7C%20LWC-00A1E0?style=flat-square&logo=salesforce&logoColor=white" alt="Salesforce Lightning | LWC" /></a>
   <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-1.58%2B-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright 1.58+" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.7%2B-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.7+" /></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22%20LTS%20%7C%2018%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 22 LTS / 18+" /></a>
@@ -73,8 +78,8 @@ New to Playwright or Salesforce QA? Follow these steps against any **non-Product
 ### Step 1 — Install & Enroll Your Sandbox (One-Time)
 
 ```bash
-git clone https://github.com/ysumanth06/wrightforce.git
-cd wrightforce
+git clone https://github.com/ysumanth06/Wrightforce.git
+cd Wrightforce
 npm install
 
 # Enroll your sandbox in ~/.sf-qa-automation/allowlist.json (stored outside git)
@@ -103,6 +108,27 @@ npm run qa:run -- --tests tests/generated/Account-crud.spec.ts --objects Account
 # Clean up QA_PREFIX test records created during the run
 npm run qa:cleanup
 ```
+
+<details>
+<summary><strong>Example <code>qa:generate --dry-run</code> output</strong></summary>
+
+```text
+✅ Org guard verified approved sandbox (mycompany--qa.sandbox.my.salesforce.com)
+
+--- Dry-Run Test Counts ---
+
+| Object  | Type       | Admin | Standard Rep | Read Only | Total |
+| ---     | ---        | ---   | ---          | ---       | ---   |
+| Account | crud       | 4     | 3            | 2         | 9     |
+| Account | fls        | 40    | 36           | 24        | 100   |
+| Account | picklist   | 5     | 5            | 0         | 10    |
+| Account | vr         | 3     | 3            | 0         | 6     |
+| **Total** |          | 52    | 47           | 26        | **125** |
+
+(Dry run: no files written.)
+```
+
+</details>
 
 > **Prefer a guided menu?** Run **`npm start`** to launch the interactive CLI menu—no need to memorize flags.
 
