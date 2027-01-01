@@ -231,22 +231,28 @@ export function parseRunArgs(argv: readonly string[]): RunOptions {
   return options;
 }
 
-function runCommand(command: string, args: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
+function runCommand(
+  command: string,
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+  jsonMode = false,
+): Promise<number> {
+  const stdio = jsonMode ? (['inherit', process.stderr, process.stderr] as const) : 'inherit';
   return new Promise((resolve) => {
     const child =
       process.platform === 'win32' && (command === 'npm' || command === 'npx')
         ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', command, ...args], {
             cwd: ROOT_DIR,
-            stdio: 'inherit',
+            stdio: stdio as 'inherit',
             shell: false,
             env,
           })
         : spawn(command, args, {
-      cwd: ROOT_DIR,
-      stdio: 'inherit',
-      shell: false,
-      env,
-        });
+            cwd: ROOT_DIR,
+            stdio: stdio as 'inherit',
+            shell: false,
+            env,
+          });
     child.on('close', (code) => resolve(code ?? 1));
   });
 }
@@ -275,7 +281,7 @@ function runCommandCapture(
     child.stdout?.on('data', (chunk: Buffer) => {
       const text = chunk.toString('utf8');
       combinedOutput += text;
-      process.stdout.write(chunk);
+      (env.QA_JSON_STDOUT === '1' ? process.stderr : process.stdout).write(chunk);
     });
     child.stderr?.on('data', (chunk: Buffer) => {
       const text = chunk.toString('utf8');
@@ -317,15 +323,20 @@ async function runPrecheck(
   objects: string[],
   readOnly: boolean,
   captureOutput: boolean,
+  jsonMode = false,
 ): Promise<{ exitCode: number; combinedOutput: string }> {
   const resolvedObjects = objects.length > 0 ? objects : getQaDefaultObjects();
-  console.log(`\n--- Pre-check (${resolvedObjects.join(', ')}) ---\n`);
+  const log = jsonMode ? console.error : console.log;
+  log(`\n--- Pre-check (${resolvedObjects.join(', ')}) ---\n`);
   const precheckArgs = ['tsx', 'cli/precheck.ts', '--', '--objects', resolvedObjects.join(',')];
   if (readOnly) precheckArgs.push('--read-only');
   if (captureOutput) {
-    return runCommandCapture('npx', precheckArgs);
+    return runCommandCapture('npx', precheckArgs, {
+      ...process.env,
+      ...(jsonMode ? { QA_JSON_STDOUT: '1' } : {}),
+    });
   }
-  const exitCode = await runCommand('npx', precheckArgs);
+  const exitCode = await runCommand('npx', precheckArgs, process.env, jsonMode);
   return { exitCode, combinedOutput: '' };
 }
 
@@ -373,26 +384,28 @@ async function main(): Promise<void> {
   const excelEnabled =
     !options.noExcel && (reportMode === 'full-signoff' || shouldWriteFailureExcelReport()) && evidence !== 'light';
 
-  console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Run                         ║');
-  console.log('╚══════════════════════════════════════════════════╝\n');
+  const log = options.json ? console.error : console.log;
+  log('╔══════════════════════════════════════════════════╗');
+  log('║   SF QA Automation - Run                         ║');
+  log('╚══════════════════════════════════════════════════╝\n');
 
-  console.log(`Config: ${getQaConfigSummary()}`);
-  console.log(`Mode: ${headed ? 'headed' : 'headless'}`);
-  console.log(`Auth mode: ${options.e2eUrl ? `local-preview (${options.e2eUrl})` : authMode}`);
-  console.log(`Evidence: ${evidence}`);
-  console.log(`Report mode: ${reportMode}`);
-  console.log(`Read-only: ${readOnly ? 'yes' : 'no'}`);
-  console.log(`Workers: ${workers}`);
-  console.log(`Objects: ${objects.join(', ')}`);
-  console.log(`Pre-check: ${runPrecheckEnabled ? 'on' : 'off'}`);
-  console.log(`Excel report: ${excelEnabled ? 'on' : 'off'}`);
+  log(`Config: ${getQaConfigSummary()}`);
+  log(`Mode: ${headed ? 'headed' : 'headless'}`);
+  log(`Auth mode: ${options.e2eUrl ? `local-preview (${options.e2eUrl})` : authMode}`);
+  log(`Evidence: ${evidence}`);
+  log(`Report mode: ${reportMode}`);
+  log(`Read-only: ${readOnly ? 'yes' : 'no'}`);
+  log(`Workers: ${workers}`);
+  log(`Objects: ${objects.join(', ')}`);
+  log(`Pre-check: ${runPrecheckEnabled ? 'on' : 'off'}`);
+  log(`Excel report: ${excelEnabled ? 'on' : 'off'}`);
 
   if (runPrecheckEnabled) {
     const precheckResult = await runPrecheck(
       objects,
       readOnly,
       Boolean(options.json || options.resultFile),
+      options.json,
     );
     if (precheckResult.exitCode !== 0) {
       const reason = extractPlainReasonFromOutput(
@@ -464,8 +477,8 @@ async function main(): Promise<void> {
     testArgs.push(...options.tests);
   }
 
-  console.log('\n--- Browser tests ---\n');
-  let exitCode = await runCommand('npx', testArgs, env);
+  log('\n--- Browser tests ---\n');
+  let exitCode = await runCommand('npx', testArgs, env, options.json);
   let criticalAborted = false;
 
   // Automatic targeted infra-only retry pass (Gap #1 / HC-5 / HC-8)
@@ -538,8 +551,8 @@ async function main(): Promise<void> {
   if (!criticalAborted && options.tcr && fs.existsSync(JSON_RESULTS_FILE) && counts && counts.testsRan > 0) {
     const storyKey = options.jiraId || 'QA-RUN';
     const summaryFile = path.join(ROOT_DIR, 'reports', `${storyKey.replace(/[^A-Za-z0-9_-]/g, '_')}-tcr-summary.json`);
-    console.log(`\n--- Building Word TCR (${storyKey}) ---\n`);
-    const tcrExit = await runCommand('npx', ['tsx', 'cli/tcr.ts', '--', '--story', storyKey], env);
+    log(`\n--- Building Word TCR (${storyKey}) ---\n`);
+    const tcrExit = await runCommand('npx', ['tsx', 'cli/tcr.ts', '--', '--story', storyKey], env, options.json);
     if (tcrExit !== 0 && exitCode === 0) exitCode = tcrExit;
 
     if (fs.existsSync(summaryFile)) {
@@ -548,7 +561,7 @@ async function main(): Promise<void> {
         const summary = JSON.parse(fs.readFileSync(summaryFile, 'utf8')) as { tcrPath?: string };
         if (summary.tcrPath) {
           tcrDocxPath = summary.tcrPath;
-          console.log('\n--- Validating Sign-Off Hygiene (qa:validate-run) ---\n');
+          log('\n--- Validating Sign-Off Hygiene (qa:validate-run) ---\n');
           const valExit = await runCommand(
             'npx',
             [
@@ -563,6 +576,7 @@ async function main(): Promise<void> {
               path.join(ROOT_DIR, 'test-results'),
             ],
             env,
+            options.json,
           );
           if (valExit !== 0 && exitCode === 0) exitCode = valExit;
         }

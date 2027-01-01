@@ -91,16 +91,27 @@ export function emitStoryPlaywrightSpec(story: ParsedStory): string {
     );
   }
 
-  // 2. Emit tests for Security & Access Matrix
+  // 2. Emit tests for Security & Access Matrix (scoped to matching persona when DENY)
   for (const entry of story.securityMatrix) {
     const isDeny = entry.expectedResult === 'DENY';
     const idTag = isDeny
       ? `NEG-${String(++negCount).padStart(2, '0')}`
       : `POS-${String(++posCount).padStart(2, '0')}`;
     const tagOpt = formatTestTagOption(['@story', `@${storyTag}`, '@security']);
+    const personaPattern = entry.persona
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\s+/g, '\\s+');
     lines.push(
-      `  test('[${storyTag}_${idTag}] Security Matrix (${escapeSingleQuote(entry.persona)} -> ${entry.expectedResult})', ${tagOpt}, async ({ sfPage }) => {`,
+      `  test('[${storyTag}_${idTag}] Security Matrix (${escapeSingleQuote(entry.persona)} -> ${entry.expectedResult})', ${tagOpt}, async ({ sfPage }, testInfo) => {`,
       `    // Persona: ${escapeSingleQuote(entry.persona)} | Object Access: ${escapeSingleQuote(entry.objectAccess)} | Field Access: ${escapeSingleQuote(entry.fieldAccess)}`,
+      ...(isDeny
+        ? [
+            `    // qa-allow-skip: DENY security matrix row must only run under matching restricted persona (never Admin)`,
+            `    test.skip(!new RegExp('${personaPattern}', 'i').test(testInfo.project.name) || /^admin$/i.test(testInfo.project.name), 'Scoped to restricted persona: ${escapeSingleQuote(entry.persona)}');`,
+          ]
+        : [
+            `    void testInfo;`,
+          ]),
       `    const recordId = await getOrSeedRecord('${primaryObject}', 'Admin');`,
       `    await sfPage.openRecord('${primaryObject}', recordId);`,
       `    await assertRecordAccessible(sfPage.page, ${isDeny ? 'false' : 'true'});`,

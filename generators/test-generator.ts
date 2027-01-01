@@ -301,7 +301,12 @@ async function main(): Promise<void> {
   const adminConn = await getAdminConnection();
   try {
     const verified = await verifyApprovedOrg(adminConn, 'generate');
-    console.log(`✅ Org guard verified approved sandbox (${verified.instanceHost})\n`);
+    const orgKindLabel = verified.isSandbox
+      ? 'approved sandbox'
+      : verified.organizationType === 'Developer Edition'
+        ? 'approved dev org'
+        : 'approved non-Production org';
+    console.log(`✅ Org guard verified ${orgKindLabel} (${verified.instanceHost})\n`);
   } catch (err) {
     if (err instanceof OrgGuardError) {
       console.error(`❌ ${err.message}`);

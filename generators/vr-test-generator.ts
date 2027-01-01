@@ -65,6 +65,7 @@ export function generateVrBaseline(
   const imports = [
     `import { test, expect } from '../../fixtures/sf-fixtures';`,
     `import { RecordPage } from '../../page-objects/RecordPage';`,
+    `import { getOrSeedRecord } from '../../utils/seeded-registry';`,
   ];
 
   const lines = emitSpecHeader(objectName, 'Validation Rules Baseline Coverage', imports, ctx);
@@ -98,11 +99,11 @@ export function generateVrBaseline(
 
     for (const vr of vrs) {
       const parsed = parseVrFormula(vr.Metadata?.errorConditionFormula);
-      if (parsed.isEditOnly) {
+      const isEditMode = Boolean(parsed.isEditOnly);
+      if (isEditMode) {
         notes.push(
-          `Skipped New-form VR "${vr.ValidationName}" on ${objectName}: formula uses ISCHANGED/PRIORVALUE (edit-only transition).`,
+          `Generated edit-mode VR "${vr.ValidationName}" on ${objectName}: opens seeded record and clicks Edit.`,
         );
-        continue;
       }
       const rtInfo = parsed.recordTypeName
         ? desc?.recordTypeInfos.find(
@@ -127,7 +128,7 @@ export function generateVrBaseline(
         const lower = inp.fieldApiName.toLowerCase();
         const field = fieldsByLowerName.get(lower);
         if (layoutSet && !layoutSet.has(lower)) continue;
-        if (field && !field.createable) continue;
+        if (field && (isEditMode ? !field.updateable : !field.createable)) continue;
         const label = field?.label || resolveFieldLabel(ctx, objectName, inp.fieldApiName, persona.name);
         if (!label) continue;
 
@@ -146,7 +147,7 @@ export function generateVrBaseline(
       }
 
       const requiredFillerSteps: string[] = [];
-      if (targetedLower.size > 0 && desc) {
+      if (!isEditMode && targetedLower.size > 0 && desc) {
         for (const f of desc.fields) {
           const lower = f.name.toLowerCase();
           if (targetedLower.has(lower)) continue;
@@ -167,12 +168,21 @@ export function generateVrBaseline(
       }
 
       personaLines.push(`  test(${tsQuote(fullTitle)}, async ({ sfPage }) => {`);
-      if (rtInfo?.recordTypeId) {
+      let recordPageInitialized = false;
+      if (isEditMode) {
+        personaLines.push(`    const recordId = await getOrSeedRecord(${tsQuote(objectName)}, ${tsQuote(persona.name)});`);
+        personaLines.push(`    await sfPage.openRecord(${tsQuote(objectName)}, recordId);`);
+        personaLines.push(`    const recordPage = new RecordPage(sfPage.page);`);
+        personaLines.push(`    await recordPage.clickEdit();`);
+        recordPageInitialized = true;
+      } else if (rtInfo?.recordTypeId) {
         personaLines.push(`    await sfPage.openNewRecord(${tsQuote(objectName)}, ${tsQuote(rtInfo.recordTypeId)});`);
       } else {
         personaLines.push(`    await sfPage.openNewRecord(${tsQuote(objectName)});`);
       }
-      personaLines.push(`    const recordPage = new RecordPage(sfPage.page);`);
+      if (!recordPageInitialized) {
+        personaLines.push(`    const recordPage = new RecordPage(sfPage.page);`);
+      }
       if (vr.Description) {
         personaLines.push(`    // ${vr.Description.replace(/\r?\n/g, ' ')}`);
       }

@@ -64,6 +64,29 @@ describe('VR formula parser & VR generator (P1-1)', () => {
     assert.equal(suite.content.includes(`await recordPage.fillField('Last Name', 'QA-VR-Probe');`), true);
     assert.equal(suite.content.includes(`expect(errorMessage).toContain('Invalid email format');`), true);
   });
+
+  it('emits edit-mode VR test using seeded record and clickEdit() for NOT(ISNEW()) formulas', () => {
+    const ctx = createFixtureBaselineContext();
+    ctx.validationRules = [
+      {
+        Id: '03d000000000002AAA',
+        ValidationName: 'Require_Risk_Tier_On_Edit',
+        EntityDefinitionId: 'Account',
+        EntityDefinition: { QualifiedApiName: 'Account' },
+        Active: true,
+        ErrorMessage: 'Risk Tier is required when editing an existing Account.',
+        Metadata: { errorConditionFormula: `AND(NOT(ISNEW()), ISBLANK(TEXT(Risk_Tier__c)))` },
+      },
+    ];
+
+    const suite = generateVrBaseline('Account', ctx);
+    assert.ok(suite);
+    assert.equal(suite.content.includes(`getOrSeedRecord('Account', 'Admin')`), true);
+    assert.equal(suite.content.includes(`await sfPage.openRecord('Account', recordId);`), true);
+    assert.equal(suite.content.includes(`await recordPage.clickEdit();`), true);
+    assert.equal(suite.content.includes(`expect(errorMessage).toContain('Risk Tier is required when editing an existing Account.');`), true);
+    assert.equal(suite.content.includes(`openNewRecord('Account')`), false);
+  });
 });
 
 describe('Batched helptext, defaults, and shared seeded registry (P0-1 & P0-2)', () => {
