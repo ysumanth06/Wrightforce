@@ -186,7 +186,7 @@ export function parseStoryTestCases(content: string): StoryTestCase[] {
 
 export function extractReferencedObjects(content: string): string[] {
   const objects = new Set<string>();
-  for (const m of content.matchAll(/\b([A-Z][a-zA-Z0-9_]*(?:__c|__mdt|__e))\b/g)) {
+  for (const m of content.matchAll(/(?<![.\w])([A-Z][a-zA-Z0-9_]*(?:__c|__mdt|__e))\b/g)) {
     objects.add(m[1]);
   }
   const standardObjects = [

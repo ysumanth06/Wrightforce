@@ -19,6 +19,7 @@ import {
   EXIT_CODE_CONFIG_OR_ALLOWLIST,
   EXIT_CODE_CRITICAL_ABORT,
   EXIT_CODE_OK,
+  EXIT_CODE_PRODUCTION_BLOCKED,
   EXIT_CODE_TEST_FAIL,
   isLoopbackUrl,
 } from '../utils/org-guard';
@@ -70,7 +71,50 @@ interface RunOptions {
   blob: boolean;
   junit: boolean;
   json: boolean;
+  resultFile?: string;
   workers?: number;
+}
+
+export interface RunJsonReportPaths {
+  jsonResults: string | null;
+  htmlReport: string | null;
+  tcrSummary: string | null;
+  tcrDocx: string | null;
+}
+
+export interface RunJsonPayload {
+  exitCode: number;
+  jiraId: string | null;
+  authMode: string;
+  reportMode: QaReportMode;
+  counts: { testsRan: number; passed: number; failed: number; skipped: number };
+  blockedByOrgGuard: boolean;
+  reason?: string;
+  reportPaths: RunJsonReportPaths;
+}
+
+export function buildRunJsonPayload(params: {
+  exitCode: number;
+  jiraId?: string;
+  authMode: string;
+  reportMode: QaReportMode;
+  counts?: { testsRan: number; passed: number; failed: number; skipped: number } | null;
+  reason?: string;
+  reportPaths: RunJsonReportPaths;
+}): RunJsonPayload {
+  const blockedByOrgGuard =
+    params.exitCode === EXIT_CODE_CONFIG_OR_ALLOWLIST ||
+    params.exitCode === EXIT_CODE_PRODUCTION_BLOCKED;
+  return {
+    exitCode: params.exitCode,
+    jiraId: params.jiraId || null,
+    authMode: params.authMode,
+    reportMode: params.reportMode,
+    counts: params.counts || { testsRan: 0, passed: 0, failed: 0, skipped: 0 },
+    blockedByOrgGuard,
+    ...(params.reason ? { reason: params.reason } : {}),
+    reportPaths: params.reportPaths,
+  };
 }
 
 export function isValidShardSpec(value: string): boolean {
@@ -178,6 +222,9 @@ export function parseRunArgs(argv: readonly string[]): RunOptions {
       case '--json':
         options.json = true;
         break;
+      case '--result-file':
+        options.resultFile = args[++i];
+        break;
     }
   }
 
@@ -204,12 +251,82 @@ function runCommand(command: string, args: string[], env: NodeJS.ProcessEnv = pr
   });
 }
 
-async function runPrecheck(objects: string[], readOnly: boolean): Promise<number> {
+function runCommandCapture(
+  command: string,
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<{ exitCode: number; combinedOutput: string }> {
+  return new Promise((resolve) => {
+    const child =
+      process.platform === 'win32' && (command === 'npm' || command === 'npx')
+        ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', command, ...args], {
+            cwd: ROOT_DIR,
+            stdio: ['inherit', 'pipe', 'pipe'],
+            shell: false,
+            env,
+          })
+        : spawn(command, args, {
+            cwd: ROOT_DIR,
+            stdio: ['inherit', 'pipe', 'pipe'],
+            shell: false,
+            env,
+          });
+    let combinedOutput = '';
+    child.stdout?.on('data', (chunk: Buffer) => {
+      const text = chunk.toString('utf8');
+      combinedOutput += text;
+      process.stdout.write(chunk);
+    });
+    child.stderr?.on('data', (chunk: Buffer) => {
+      const text = chunk.toString('utf8');
+      combinedOutput += text;
+      process.stderr.write(chunk);
+    });
+    child.on('close', (code) => resolve({ exitCode: code ?? 1, combinedOutput }));
+  });
+}
+
+function extractPlainReasonFromOutput(raw: string, exitCode: number): string {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const guardLine = lines.find((l) =>
+    /(production|allowlist|org.?guard|blocked|refusing|not allowlisted|empty allowlist)/i.test(l),
+  );
+  if (guardLine) return redactError(guardLine);
+  const errLine = lines.find((l) => /(❌|error|failed|abort)/i.test(l));
+  if (errLine) return redactError(errLine);
+  if (exitCode === EXIT_CODE_PRODUCTION_BLOCKED) {
+    return 'Production org blocked by fail-closed org-guard (exit 4).';
+  }
+  if (exitCode === EXIT_CODE_CONFIG_OR_ALLOWLIST) {
+    return 'Target org rejected by allowlist or configuration guard (exit 2).';
+  }
+  return `Pre-check failed (exit ${exitCode}).`;
+}
+
+function persistResultFile(resultFile: string | undefined, payload: RunJsonPayload): void {
+  if (!resultFile) return;
+  const resolved = path.resolve(resultFile);
+  fs.mkdirSync(path.dirname(resolved), { recursive: true });
+  fs.writeFileSync(resolved, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+}
+
+async function runPrecheck(
+  objects: string[],
+  readOnly: boolean,
+  captureOutput: boolean,
+): Promise<{ exitCode: number; combinedOutput: string }> {
   const resolvedObjects = objects.length > 0 ? objects : getQaDefaultObjects();
   console.log(`\n--- Pre-check (${resolvedObjects.join(', ')}) ---\n`);
   const precheckArgs = ['tsx', 'cli/precheck.ts', '--', '--objects', resolvedObjects.join(',')];
   if (readOnly) precheckArgs.push('--read-only');
-  return runCommand('npx', precheckArgs);
+  if (captureOutput) {
+    return runCommandCapture('npx', precheckArgs);
+  }
+  const exitCode = await runCommand('npx', precheckArgs);
+  return { exitCode, combinedOutput: '' };
 }
 
 function resolveEvidenceLevel(value: EvidenceLevel | undefined): EvidenceLevel {
@@ -272,10 +389,37 @@ async function main(): Promise<void> {
   console.log(`Excel report: ${excelEnabled ? 'on' : 'off'}`);
 
   if (runPrecheckEnabled) {
-    const precheckExit = await runPrecheck(objects, readOnly);
-    if (precheckExit !== 0) {
-      console.log('\nPre-check failed. Browser tests were not started.');
-      process.exit(precheckExit);
+    const precheckResult = await runPrecheck(
+      objects,
+      readOnly,
+      Boolean(options.json || options.resultFile),
+    );
+    if (precheckResult.exitCode !== 0) {
+      const reason = extractPlainReasonFromOutput(
+        precheckResult.combinedOutput,
+        precheckResult.exitCode,
+      );
+      const payload = buildRunJsonPayload({
+        exitCode: precheckResult.exitCode,
+        jiraId: options.jiraId,
+        authMode: options.e2eUrl ? 'local-preview' : authMode,
+        reportMode,
+        counts: null,
+        reason,
+        reportPaths: {
+          jsonResults: null,
+          htmlReport: null,
+          tcrSummary: null,
+          tcrDocx: null,
+        },
+      });
+      persistResultFile(options.resultFile, payload);
+      if (options.json) {
+        console.log(JSON.stringify(payload, null, 2));
+      } else {
+        console.log('\nPre-check failed. Browser tests were not started.');
+      }
+      process.exit(precheckResult.exitCode);
     }
   }
 
@@ -387,6 +531,9 @@ async function main(): Promise<void> {
     exitCode = EXIT_CODE_TEST_FAIL;
   }
 
+  let tcrSummaryPath: string | null = null;
+  let tcrDocxPath: string | null = null;
+
   // Optional one-command TCR generation + hygiene validation (--tcr), skipped on Critical Abort (HC-8)
   if (!criticalAborted && options.tcr && fs.existsSync(JSON_RESULTS_FILE) && counts && counts.testsRan > 0) {
     const storyKey = options.jiraId || 'QA-RUN';
@@ -396,9 +543,11 @@ async function main(): Promise<void> {
     if (tcrExit !== 0 && exitCode === 0) exitCode = tcrExit;
 
     if (fs.existsSync(summaryFile)) {
+      tcrSummaryPath = summaryFile;
       try {
         const summary = JSON.parse(fs.readFileSync(summaryFile, 'utf8')) as { tcrPath?: string };
         if (summary.tcrPath) {
+          tcrDocxPath = summary.tcrPath;
           console.log('\n--- Validating Sign-Off Hygiene (qa:validate-run) ---\n');
           const valExit = await runCommand(
             'npx',
@@ -431,20 +580,25 @@ async function main(): Promise<void> {
     console.log(dfReport);
   }
 
+  const htmlReportIndex = path.join(ROOT_DIR, 'reports', 'html', 'index.html');
+  const payload = buildRunJsonPayload({
+    exitCode,
+    jiraId: options.jiraId,
+    authMode: options.e2eUrl ? 'local-preview' : authMode,
+    reportMode,
+    counts,
+    ...(criticalAborted ? { reason: 'Critical abort detected during test execution (exit 3).' } : {}),
+    reportPaths: {
+      jsonResults: fs.existsSync(JSON_RESULTS_FILE) ? JSON_RESULTS_FILE : null,
+      htmlReport: fs.existsSync(htmlReportIndex) ? htmlReportIndex : null,
+      tcrSummary: tcrSummaryPath && fs.existsSync(tcrSummaryPath) ? tcrSummaryPath : null,
+      tcrDocx: tcrDocxPath && fs.existsSync(tcrDocxPath) ? tcrDocxPath : null,
+    },
+  });
+  persistResultFile(options.resultFile, payload);
+
   if (options.json) {
-    console.log(
-      JSON.stringify(
-        {
-          exitCode,
-          jiraId: options.jiraId || null,
-          authMode: options.e2eUrl ? 'local-preview' : authMode,
-          reportMode,
-          counts: counts || { testsRan: 0, passed: 0, failed: 0, skipped: 0 },
-        },
-        null,
-        2,
-      ),
-    );
+    console.log(JSON.stringify(payload, null, 2));
   } else if (exitCode === 0) {
     console.log('\n✅ QA run complete.');
   } else {

@@ -112,14 +112,16 @@ export function parseVrFormula(formula: string | null | undefined): ParsedVrForm
     setIfNew({ fieldApiName: field, action: 'fill', value: String(val) });
   }
 
-  // 7. Standalone ISBLANK(Field) / ISNULL(Field) (not preceded by NOT() -> clear/leave blank
-  for (const m of formula.matchAll(/(?<!NOT\s*\(\s*)(?:ISBLANK|ISNULL)\s*\(\s*([A-Za-z][A-Za-z0-9_]*)\s*\)/gi)) {
+  // 7. Standalone ISBLANK(Field) / ISNULL(Field) / ISBLANK(TEXT(Field)) (not preceded by NOT() -> clear/leave blank
+  for (const m of formula.matchAll(/(?<!NOT\s*\(\s*)(?:ISBLANK|ISNULL)\s*\(\s*(?:TEXT\s*\(\s*)?([A-Za-z][A-Za-z0-9_]*)\s*\)?\s*\)/gi)) {
     setIfNew({ fieldApiName: m[1], action: 'clear', value: '' });
   }
 
   const inputs = [...byField.values()];
+  const hasNotIsNew = /\bNOT\s*\(\s*ISNEW\s*\(\s*\)\s*\)/i.test(formula);
   const isEditOnly =
-    /\b(?:PRIORVALUE|ISCHANGED)\b/i.test(formula) && !/\bISNEW\b/i.test(formula);
+    hasNotIsNew ||
+    (/\b(?:PRIORVALUE|ISCHANGED)\b/i.test(formula) && !/\bISNEW\b/i.test(formula));
   if (inputs.length === 0) {
     return { inputs: [], confidence: 'none', recordTypeName, isEditOnly };
   }

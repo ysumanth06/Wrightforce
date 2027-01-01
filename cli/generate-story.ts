@@ -13,6 +13,7 @@ export interface StoryCliArgs {
   out?: string;
   includeNonUi: boolean;
   dryRun: boolean;
+  json: boolean;
 }
 
 export function parseStoryCliArgs(argv: readonly string[]): StoryCliArgs {
@@ -22,6 +23,7 @@ export function parseStoryCliArgs(argv: readonly string[]): StoryCliArgs {
     sprint: 'sprint-current',
     includeNonUi: false,
     dryRun: false,
+    json: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -49,6 +51,9 @@ export function parseStoryCliArgs(argv: readonly string[]): StoryCliArgs {
         break;
       case '--dry-run':
         out.dryRun = true;
+        break;
+      case '--json':
+        out.json = true;
         break;
     }
   }
@@ -80,9 +85,36 @@ async function main(): Promise<void> {
 
   const code = emitStoryPlaywrightSpec(story);
   const safeId = story.storyId.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+  const rootDir = path.resolve(__dirname, '..');
   const outPath = args.out
     ? path.resolve(args.out)
-    : path.resolve(__dirname, '..', 'tests', 'custom', args.sprint, `${safeId}.spec.ts`);
+    : path.resolve(rootDir, 'tests', 'custom', args.sprint, `${safeId}.spec.ts`);
+  const relativeOutPath = path.relative(rootDir, outPath).replace(/\\/g, '/');
+
+  if (!args.dryRun) {
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, code, 'utf8');
+  }
+
+  if (args.json) {
+    console.log(
+      JSON.stringify(
+        {
+          storyId: story.storyId,
+          title: story.title,
+          outPath,
+          relativeOutPath,
+          objects: story.objects.length > 0 ? story.objects : ['Account'],
+          acCount: story.acceptanceCriteria.length,
+          securityMatrixCount: story.securityMatrix.length,
+          dryRun: args.dryRun,
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
 
   console.log(`Story: ${story.storyId} — ${story.title}`);
   console.log(`ACs: ${story.acceptanceCriteria.length} | Security rows: ${story.securityMatrix.length} | Objects: ${story.objects.join(', ') || 'Account'}`);
@@ -93,8 +125,6 @@ async function main(): Promise<void> {
     return;
   }
 
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, code, 'utf8');
   console.log(`✅ Generated native Playwright TS spec: ${outPath}`);
 }
 
