@@ -44,7 +44,7 @@ export async function generateExcelReport(
   }
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = options.testerName || process.env.QA_PREFIX || 'QA Automation';
+  workbook.creator = options.testerName || process.env.QA_PREFIX || 'Proof';
   workbook.created = new Date();
 
   buildSummarySheet(workbook, testResults, options);
@@ -105,7 +105,7 @@ function buildSummarySheet(
   const summaryData = [
     ['Jira Story', options.jiraId || 'N/A'],
     ['Test Date', new Date().toLocaleString()],
-    ['Tester', options.testerName || process.env.QA_PREFIX || 'QA Automation'],
+    ['Tester', options.testerName || process.env.QA_PREFIX || 'Proof'],
     ['Environment', redactSecrets(options.environment || 'QA Sandbox')],
     ['', ''],
     ['Total Tests', totalCount.toString()],

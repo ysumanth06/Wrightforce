@@ -1,4 +1,4 @@
-# Contributing to Wrightforce
+# Contributing to Proof
 
 Thank you for contributing! This framework is designed around **fail-closed Salesforce org safety**, **zero-disk-cookie authentication**, and **deterministic Playwright tests**. Please review these rules before opening a PR.
 

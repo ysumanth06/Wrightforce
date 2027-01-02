@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   const options = parseArgs();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Metadata Explorer           ║');
+  console.log('║   Proof - Metadata Explorer                      ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`\nObject: ${options.object}\n`);
 

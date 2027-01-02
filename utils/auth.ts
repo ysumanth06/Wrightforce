@@ -367,7 +367,7 @@ export async function revokeJwtConnection(
     });
     return res.ok;
   } catch (err) {
-    console.warn(`[sf-qa-automation] JWT token revoke warning: ${redactError(err)}`);
+    console.warn(`[proof] JWT token revoke warning: ${redactError(err)}`);
     return false;
   }
 }

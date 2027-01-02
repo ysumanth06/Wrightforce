@@ -386,7 +386,7 @@ async function main(): Promise<void> {
 
   const log = options.json ? console.error : console.log;
   log('╔══════════════════════════════════════════════════╗');
-  log('║   SF QA Automation - Run                         ║');
+  log('║   Proof - Run                                    ║');
   log('╚══════════════════════════════════════════════════╝\n');
 
   log(`Config: ${getQaConfigSummary()}`);

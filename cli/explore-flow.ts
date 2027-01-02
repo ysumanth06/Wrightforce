@@ -42,7 +42,7 @@ async function main(): Promise<void> {
   const options = parseArgs();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Flow Explorer               ║');
+  console.log('║   Proof - Flow Explorer                          ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`Flow: ${options.flow}`);
   console.log(`Profile: ${options.profile}`);

@@ -1,12 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Wrightforce Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Proof Logo">
   <defs>
     <linearGradient id="sf-cloud-grad" x1="16" y1="16" x2="112" y2="88" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#00A1E0" />
       <stop offset="100%" stop-color="#0176D3" />
     </linearGradient>
+    <linearGradient id="sf-cloud-rim" x1="64" y1="16" x2="64" y2="87" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.08" />
+    </linearGradient>
     <linearGradient id="sf-shield-grad" x1="64" y1="44" x2="64" y2="116" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0B3B8C" />
       <stop offset="100%" stop-color="#032D60" />
+    </linearGradient>
+    <linearGradient id="sf-shield-rim" x1="64" y1="46" x2="64" y2="113.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.28" />
     </linearGradient>
     <linearGradient id="pw-check-grad" x1="48" y1="84" x2="82" y2="66" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2EAD33" />
@@ -25,11 +33,18 @@
   </defs>
 
   <!-- Salesforce Cloud silhouette with true transparent cutout for shield -->
-  <path
-    mask="url(#shield-cutout)"
-    fill="url(#sf-cloud-grad)"
-    d="M38 87 H94 C106.7 87 117 76.7 117 64 C117 52.2 108.1 42.4 96.7 41.2 C94.8 26.8 82.6 16 68 16 C55.9 16 45.4 23.5 41.2 34 C39.9 33.4 38.9 33 38 33 C23.1 33 11 45.1 11 60 C11 74.9 23.1 87 38 87 Z"
-  />
+  <g mask="url(#shield-cutout)">
+    <path
+      fill="url(#sf-cloud-grad)"
+      d="M38 87 H94 C106.7 87 117 76.7 117 64 C117 52.2 108.1 42.4 96.7 41.2 C94.8 26.8 82.6 16 68 16 C55.9 16 45.4 23.5 41.2 34 C39.9 33.4 38.9 33 38 33 C23.1 33 11 45.1 11 60 C11 74.9 23.1 87 38 87 Z"
+    />
+    <path
+      fill="none"
+      stroke="url(#sf-cloud-rim)"
+      stroke-width="1.5"
+      d="M38 86.25 H94 C106.3 86.25 116.25 76.3 116.25 64 C116.25 52.6 107.6 43.1 96.6 41.95 L96.0 41.88 L95.92 41.3 C94.1 27.3 82.2 16.75 68 16.75 C56.2 16.75 46.0 24.0 41.9 34.3 L41.62 35.0 L40.9 34.7 C39.7 34.1 38.8 33.75 38 33.75 C23.5 33.75 11.75 45.5 11.75 60 C11.75 74.5 23.5 86.25 38 86.25 Z"
+    />
+  </g>
 
   <!-- Protective fail-closed org-guard shield -->
   <path
@@ -37,11 +52,18 @@
     fill="url(#sf-shield-grad)"
   />
   <path
+    d="M64 46.85 L90.2 56.1 V75 C90.2 91.9 79.0 105.5 64 112.6 C49.0 105.5 37.8 91.9 37.8 75 V56.1 Z"
+    fill="none"
+    stroke="url(#sf-shield-rim)"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  />
+  <path
     d="M64 49.5 L87.5 57.8 V74.8 C87.5 90.2 77.4 102.5 64 109.2 C50.6 102.5 40.5 90.2 40.5 74.8 V57.8 Z"
     fill="none"
     stroke="#FFFFFF"
-    stroke-opacity="0.16"
-    stroke-width="1.5"
+    stroke-opacity="0.14"
+    stroke-width="1.25"
   />
 
   <!-- Playwright-emerald QA verification checkmark -->

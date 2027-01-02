@@ -248,7 +248,7 @@ async function main(): Promise<void> {
   });
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Test Suite Statistics        ║');
+  console.log('║   Proof - Test Suite Statistics                  ║');
   console.log('╚══════════════════════════════════════════════════╝\n');
 
   console.log('--- Suite Counts ---');

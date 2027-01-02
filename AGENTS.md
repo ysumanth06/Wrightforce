@@ -1,4 +1,4 @@
-# AGENTS.md — Wrightforce (IDE-Agnostic Command & Safety Guide)
+# AGENTS.md — Proof (IDE-Agnostic Command & Safety Guide)
 
 This repository is a TypeScript / Playwright metadata-driven Salesforce QA automation framework usable from any terminal or AI assistant (Cursor, Claude Code, Antigravity, Codex, CI).
 

@@ -375,7 +375,7 @@ export function findSpecFiles(dir: string): string[] {
 async function main(): Promise<void> {
   const offlineOnly = process.argv.includes('--offline');
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Test Validator              ║');
+  console.log('║   Proof - Test Validator                         ║');
   console.log('╚══════════════════════════════════════════════════╝\n');
 
   const generatedPaths = findSpecFiles(path.join(TESTS_DIR, 'generated'));

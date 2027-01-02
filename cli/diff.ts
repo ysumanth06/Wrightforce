@@ -26,7 +26,7 @@ async function main(): Promise<void> {
   const qaCfg = getQaConfig();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Metadata Drift Diff         ║');
+  console.log('║   Proof - Metadata Drift Diff                    ║');
   console.log('╚══════════════════════════════════════════════════╝\n');
   console.log(`Objects: ${options.objects.join(', ')}`);
   console.log(`Regenerate changed objects: ${options.regenerate}\n`);

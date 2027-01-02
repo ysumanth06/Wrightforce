@@ -37,10 +37,10 @@ export default async function globalTeardown(): Promise<void> {
   try {
     const deleted = await cleanupManifestRecords();
     if (deleted > 0) {
-      console.log(`[sf-qa-automation] globalTeardown cleaned up ${deleted} seeded record(s).`);
+      console.log(`[proof] globalTeardown cleaned up ${deleted} seeded record(s).`);
     }
   } catch (err) {
-    console.warn(`[sf-qa-automation] globalTeardown cleanup warning: ${err}`);
+    console.warn(`[proof] globalTeardown cleanup warning: ${err}`);
   } finally {
     resetRunSeededRegistry();
     if (shouldRevokeJwtInTeardown()) {

@@ -289,7 +289,7 @@ async function main(): Promise<void> {
   const qaCfg = getQaConfig();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Baseline Test Generator     ║');
+  console.log('║   Proof - Baseline Test Generator                ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`\nObjects: ${options.objects.join(', ')}`);
   if (options.personas) console.log(`Personas: ${options.personas.join(', ')}`);

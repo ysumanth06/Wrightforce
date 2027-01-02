@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   const retentionDays = getQaAutoCleanupDays();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Cleanup                     ║');
+  console.log('║   Proof - Cleanup                                ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`\nQA Prefix: ${prefix}`);
 

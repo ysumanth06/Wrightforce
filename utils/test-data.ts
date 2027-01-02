@@ -319,7 +319,7 @@ export async function cleanupManifestRecords(
   const retainedCount = manifest.length - removedIds.size;
   if (retainedCount > 0) {
     console.warn(
-      `[sf-qa-automation] ${retainedCount} record(s) kept in seeded-records.json (locked, dependent, or session error) — re-run qa:cleanup to retry.`,
+      `[proof] ${retainedCount} record(s) kept in seeded-records.json (locked, dependent, or session error) — re-run qa:cleanup to retry.`,
     );
   }
   return deleted;

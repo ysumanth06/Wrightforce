@@ -20,10 +20,10 @@ export default async function globalSetup(): Promise<void> {
   if (localE2eUrl) {
     if (!isLoopbackUrl(localE2eUrl)) {
       throw new Error(
-        `[sf-qa-automation] E2E_LOCAL_URL must be a localhost/loopback URL (received: ${localE2eUrl}).`,
+        `[proof] E2E_LOCAL_URL must be a localhost/loopback URL (received: ${localE2eUrl}).`,
       );
     }
-    console.log(`[sf-qa-automation] Target A local LWC preview mode (${localE2eUrl}) — skipping org guard.`);
+    console.log(`[proof] Target A local LWC preview mode (${localE2eUrl}) — skipping org guard.`);
   } else {
     try {
       const adminConn = await getAdminConnection();
@@ -31,7 +31,7 @@ export default async function globalSetup(): Promise<void> {
       process.env.QA_VERIFIED_ORG_ID15 = verified.orgId15;
       const orgLabel = verified.organizationType || (verified.isSandbox ? 'Sandbox' : 'Dev Org');
       console.log(
-        `[sf-qa-automation] ✅ Org guard verified approved org (${verified.instanceHost}, ${orgLabel})`,
+        `[proof] ✅ Org guard verified approved org (${verified.instanceHost}, ${orgLabel})`,
       );
     } catch (err) {
       if (err instanceof OrgGuardError) {
@@ -44,7 +44,7 @@ export default async function globalSetup(): Promise<void> {
   }
 
   if (process.env.SKIP_CHROME_CHECK === '1' || process.env.SKIP_CHROME_CHECK === 'true') {
-    console.warn('[sf-qa-automation] SKIP_CHROME_CHECK is set — skipping Chrome verification.');
+    console.warn('[proof] SKIP_CHROME_CHECK is set — skipping Chrome verification.');
     return;
   }
 

@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Wrightforce Logo" width="136" />
+<img src="docs/assets/logo.svg" alt="Proof Logo" width="136" />
 
-# Wrightforce
+# Proof
 
 **Metadata-driven Salesforce QA automation built on Playwright 1.58 and TypeScript.**<br />
 *Fail-closed against Production • Zero cookies written to disk • Auto-generates 14 test suites • Audit-ready Excel & Word TCR reporting*
 
 <p>
-  <a href="https://github.com/ysumanth06/Wrightforce/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ysumanth06/Wrightforce/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="CI Status" /></a>
-  <a href="https://github.com/ysumanth06/Wrightforce/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/version-v1.0.0-0B3B8C?style=flat-square" alt="Version v1.0.0" /></a>
+  <a href="https://github.com/ysumanth06/proof-sf/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ysumanth06/proof-sf/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/ysumanth06/proof-sf/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/version-v1.0.0-0B3B8C?style=flat-square" alt="Version v1.0.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0176D3?style=flat-square" alt="Apache-2.0 License" /></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2EAD33?style=flat-square" alt="PRs Welcome" /></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/org--guard-fail--closed-032D60?style=flat-square" alt="Fail-Closed Org Guard" /></a>
@@ -38,9 +38,9 @@
 
 Testing Salesforce with plain Playwright is painful: Lightning Web Components hydrate asynchronously, Dynamic Forms shift fields at runtime, one wrong `.env` can hit Production, and QA sign-off still requires manual screenshots across 6 profiles.
 
-**Wrightforce** solves the hard Salesforce-specific parts out of the box—whether you are brand new to Playwright or running enterprise CI pipelines.
+**Proof** solves the hard Salesforce-specific parts out of the box—whether you are brand new to Playwright or running enterprise CI pipelines.
 
-| Pain Point in Plain Playwright | How Wrightforce Solves It |
+| Pain Point in Plain Playwright | How Proof Solves It |
 |---|---|
 | **Accidental Production runs** | **Fail-closed `org-guard`** blocks Production (exit `4`) and any unallowlisted sandbox (exit `2`) before opening a browser. Allowlists live strictly *outside git*. |
 | **Leaked `storageState` session cookies** | **100% in-memory auth** via `sf` CLI (no Connected App needed), JWT Bearer, or serial **Admin Login As** with exact-name banner verification. |
@@ -78,8 +78,8 @@ New to Playwright or Salesforce QA? Follow these steps against any **non-Product
 ### Step 1 — Install & Enroll Your Sandbox (One-Time)
 
 ```bash
-git clone https://github.com/ysumanth06/Wrightforce.git
-cd Wrightforce
+git clone https://github.com/ysumanth06/proof-sf.git
+cd proof-sf
 npm install
 
 # Enroll your sandbox in ~/.sf-qa-automation/allowlist.json (stored outside git)

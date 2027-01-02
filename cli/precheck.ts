@@ -137,7 +137,7 @@ async function main(): Promise<void> {
   const startTime = Date.now();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - API Pre-Check               ║');
+  console.log('║   Proof - API Pre-Check                          ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`\nObjects: ${options.objects.join(', ')}${readOnlyFlag ? ' (read-only mode)' : ''}\n`);
 

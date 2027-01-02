@@ -1,4 +1,4 @@
-name: SF QA Automation CI
+name: Proof CI
 
 permissions:
   contents: read

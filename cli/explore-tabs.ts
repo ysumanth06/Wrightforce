@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   const options = parseArgs();
 
   console.log('╔══════════════════════════════════════════════════╗');
-  console.log('║   SF QA Automation - Tab Explorer                ║');
+  console.log('║   Proof - Tab Explorer                           ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`Profile: ${options.profile}`);
 

@@ -1,11 +1,15 @@
 {
-  "name": "wrightforce",
+  "name": "proof-sf",
   "version": "1.0.0",
   "description": "Metadata-driven Salesforce QA automation framework built on Playwright",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/ysumanth06/proof-sf#readme",
+  "bugs": {
+    "url": "https://github.com/ysumanth06/proof-sf/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ysumanth06/wrightforce.git"
+    "url": "https://github.com/ysumanth06/proof-sf.git"
   },
   "private": true,
   "scripts": {

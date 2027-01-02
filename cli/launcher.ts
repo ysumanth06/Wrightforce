@@ -25,7 +25,7 @@ function run(cmd: string, args: string[], cwd = ROOT): Promise<number> {
 }
 
 async function main(): Promise<void> {
-  console.log('SF QA Automation — interactive launcher\n');
+  console.log('Proof — interactive launcher\n');
 
   const action = await select({
     message: 'What would you like to do?',
