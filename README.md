@@ -1,11 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Proof Logo" width="136" />
-
-# Proof
-
-**Metadata-driven Salesforce QA automation built on Playwright 1.58 and TypeScript.**<br />
-*Fail-closed against Production • Zero cookies written to disk • Auto-generates 14 test suites • Audit-ready Excel & Word TCR reporting*
+<p>
+  <img src="docs/assets/social-preview.png" alt="Proof (proof-sf) — Metadata-driven Salesforce QA automation on Playwright" width="100%" />
+</p>
 
 <p>
   <a href="https://github.com/ysumanth06/proof-sf/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ysumanth06/proof-sf/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="CI Status" /></a>
@@ -18,6 +15,13 @@
   <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-1.58%2B-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright 1.58+" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.7%2B-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.7+" /></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22%20LTS%20%7C%2018%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 22 LTS / 18+" /></a>
+</p>
+
+<p>
+  <strong>Salesforce Dev Suite:</strong>
+  <a href="https://github.com/ysumanth06/relay-sf">Relay</a> <em>(Delivery)</em> &middot;
+  <a href="https://github.com/ysumanth06/weave-sf">Weave</a> <em>(Dependency Graph)</em> &middot;
+  <strong><a href="https://github.com/ysumanth06/proof-sf">Proof</a></strong> <em>(QA Verification)</em>
 </p>
 
 <p>
